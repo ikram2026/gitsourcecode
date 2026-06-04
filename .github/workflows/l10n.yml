@@ -20,14 +20,19 @@ jobs:
     steps:
       - name: Setup base and head objects
         id: setup-tips
-        run: |
+        env:
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          HEAD_PR: ${{ github.event.pull_request.head.sha }}
+          BASE_PUSH: ${{ github.event.before }}
+          HEAD_PUSH: ${{ github.event.after }}
+      run: |
           if test "${{ github.event_name }}" = "pull_request_target"
           then
-            base=${{ github.event.pull_request.base.sha }}
-            head=${{ github.event.pull_request.head.sha }}
+            base=$BASE_PR
+            head=$HEAD_PR
           else
-            base=${{ github.event.before }}
-            head=${{ github.event.after }}
+            base=$BASE_PUSH
+            head=$HEAD_PUSH
           fi
           echo base=$base >>$GITHUB_OUTPUT
           echo head=$head >>$GITHUB_OUTPUT
